@@ -131,8 +131,13 @@ const box=document.querySelector('.modal-content');view.addEventListener('click'
 // 도면이 있는 제품: 제품 번호 - 1 : 도면 파일
 const drawings={9:'assets/drawing-10.png'}, dwg=document.getElementById('dwgView');dwg.addEventListener('click',()=>{box.classList.toggle('zoom');dwg.scrollIntoView({block:'start',inline:'start'});});
 function renderCatalog(n){box.classList.remove('zoom');box.scrollTo(0,0);page=(n+catalogIds.length)%catalogIds.length;const asset=document.getElementById(catalogIds[page]);view.src=asset.src;document.getElementById('modalTitle').textContent=names[page]||'제품 카탈로그';box.classList.toggle('has-dwg',!!drawings[page]);if(drawings[page]){dwg.src=drawings[page];dwg.alt=names[page]+' 도면';}document.getElementById('counter').textContent=(page+1)+' / '+catalogIds.length;}
-function openCatalog(n){renderCatalog(n);modal.classList.add('open');document.body.style.overflow='hidden';}
-function closeCatalog(){modal.classList.remove('open');document.body.style.overflow='';}
+// 뒤로가기를 누르면 홈페이지를 나가지 않고 상세 보기만 닫힌다
+function showCatalog(n){renderCatalog(n);modal.classList.add('open');document.body.style.overflow='hidden';}
+function hideCatalog(){modal.classList.remove('open');document.body.style.overflow='';}
+function openCatalog(n){const already=modal.classList.contains('open');showCatalog(n);if(!already)history.pushState({catalog:true},'');}
+function closeCatalog(){if(!modal.classList.contains('open'))return;hideCatalog();if(history.state&&history.state.catalog)history.back();}
+if(history.state&&history.state.catalog)history.replaceState(null,'');
+window.addEventListener('popstate',e=>{if(e.state&&e.state.catalog)showCatalog(page);else hideCatalog();});
 document.querySelectorAll('.product-card').forEach(card=>card.addEventListener('click',()=>openCatalog(Number(card.dataset.page))));
 document.getElementById('prev').onclick=()=>renderCatalog(page-1);document.getElementById('left').onclick=()=>renderCatalog(page-1);
 document.getElementById('next').onclick=()=>renderCatalog(page+1);document.getElementById('right').onclick=()=>renderCatalog(page+1);
